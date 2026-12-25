@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TACTICAL ARENA // Plataforma Pessoal com PIN & FPS</title>
+<style>
+  :root {
+    --bg-dark: #0b0e14;
+    --bg-panel: #131822;
+    --bg-card: #1a2230;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --cyan: #06b6d4;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #2a3548;
+    --danger: #ef4444;
+    --success: #10b981;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TELA DE LOGIN */
+  #authScreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    background: radial-gradient(circle at top, #1e293b 0%, #0b0e14 75%);
+  }
+  .auth-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .brand-title {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-align: center;
+    color: var(--text-main);
+    margin: 0 0 4px 0;
+  }
+  .brand-sub {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 24px;
+    font-weight: 700;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--bg-dark);
+    padding: 5px;
+    border-radius: 8px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-dark);
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #000;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-reset-all {
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px;
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-reset-all:hover { background: var(--danger); color: #fff; }
+  .status-msg {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    min-height: 18px;
+  }
+
+  /* PLATAFORMA PRINCIPAL */
+  #mainApp { display: none; min-height: 100vh; flex-direction: column; }
+  header {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-badge {
+    background: var(--accent);
+    color: #000;
+    font-weight: 900;
+    padding: 6px 12px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-dark);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #000;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+  }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  nav.top-nav {
+    display: flex;
+    gap: 10px;
+    padding: 14px 24px;
+    background: #0f141d;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .nav-btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  main { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; flex: 1; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* TELA DE BLOQUEIO POR PIN EXTRA */
+  .pin-lock-box {
+    max-width: 420px;
+    margin: 30px auto;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--cyan);
+    border-radius: 14px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  }
+  .pin-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+  }
+  .pin-input {
+    width: 100%;
+    max-width: 220px;
+    margin: 16px auto;
+    display: block;
+    padding: 14px;
+    font-size: 24px;
+    letter-spacing: 8px;
+    text-align: center;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--bg-dark);
+    color: var(--cyan);
+    font-weight: 900;
+    outline: none;
+  }
+  .pin-input:focus { border-color: var(--cyan); }
+  .pin-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 68px);
+    gap: 10px;
+    justify-content: center;
+    margin: 18px auto;
+  }
+  .key-btn {
+    height: 54px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .key-btn:hover { background: #263145; border-color: var(--cyan); }
+  .key-btn.action { font-size: 14px; color: var(--accent); }
+
+  /* BARRA DE SEGURANÇA DO COFRE */
+  .vault-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--success);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+  }
+  .vault-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--success);
+  }
+  .vault-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ESPAÇO PESSOAL */
+  .personal-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 850px) {
+    .personal-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card h2, .card h3 { margin-top: 0; }
+  .items-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .personal-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cyan);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .item-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(6, 182, 212, 0.15);
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .item-title { font-weight: 800; font-size: 16px; margin: 0 0 6px 0; }
+  .item-body {
+    font-size: 14px;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+  }
+  .item-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .btn-del {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .btn-del:hover { background: var(--danger); color: #fff; }
+  .btn-open-link {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  /* MODAL CONFIGURAR PIN */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 90;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--cyan);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  /* MAPAS E JOGO */
+  .maps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .map-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .map-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* ARENA CANVAS */
+  #gameOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #05070a;
+    z-index: 100;
+    flex-direction: column;
+  }
+  .game-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #111827;
+    border-bottom: 2px solid var(--accent);
+    font-weight: 800;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #gameCanvas {
+    flex: 1;
+    width: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+  th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--accent); font-size: 13px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <h1 class="brand-title">TACTICAL ARENA</h1>
+      <div class="brand-sub">PLATAFORMA PESSOAL & COFRE COM PIN</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Entrar</button>
+        <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Criar Minha Conta</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="form-group">
+          <label for="authUser">Seu Usuário</label>
+          <input type="text" id="authUser" placeholder="Digite seu nome de usuário" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="authPass">Sua Senha</label>
+          <input type="password" id="authPass" placeholder="Crie ou digite sua senha" required>
+        </div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">ACESSAR PLATAFORMA</button>
+      </form>
+
+      <div class="status-msg" id="authMsg"></div>
+
+      <button type="button" class="btn-reset-all" onclick="hardResetPlatform()">
+        🔄 Limpar Todos os Dados Salvos (Reset Total)
+      </button>
+    </div>
+  </div>
+
+  <!-- PLATAFORMA PRINCIPAL -->
+  <div id="mainApp">
+    <header>
+      <div class="header-left">
+        <span class="logo-badge">TACTICAL ARENA</span>
+        <span style="font-size: 13px; color: var(--text-muted);" id="headerStats">Pontos: 0 | Abates: 0</span>
+      </div>
+      <div class="user-pill">
+        <div class="avatar-circle" id="userAvatar">U</div>
+        <strong id="userNameDisplay">Usuário</strong>
+        <button class="btn-logout" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <nav class="top-nav">
+      <button class="nav-btn active" onclick="showSection('personal', this)">🔐 Meu Espaço Pessoal</button>
+      <button class="nav-btn" onclick="showSection('ranking', this)">🏆 Ranking Local</button>
+    </nav>
+
+    <main>
+      <!-- SEÇÃO 1: ESPAÇO PESSOAL COM PIN -->
+      <section id="sec-personal" class="section active">
+
+        <!-- TELA 1A: COFRE BLOQUEADO (PEDE OU CRIA PIN) -->
+        <div id="pinLockView" class="pin-lock-box" style="display:none;">
+          <div class="pin-icon" id="pinLockIcon">🔒</div>
+          <h2 id="pinLockTitle" style="margin:0 0 8px 0;">Cofre Pessoal Bloqueado</h2>
+          <p id="pinLockDesc" style="font-size:13px; color:var(--text-muted); margin:0;">
+            Digite seu PIN numérico extra para liberar suas anotações, senhas e arquivos.
+          </p>
+
+          <input type="password" id="pinEntryInput" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••" onkeyup="if(event.key==='Enter') submitPin()">
+
+          <div class="pin-keypad">
+            <button type="button" class="key-btn" onclick="pressPinKey('1')">1</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('2')">2</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('3')">3</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('4')">4</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('5')">5</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('6')">6</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('7')">7</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('8')">8</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('9')">9</button>
+            <button type="button" class="key-btn action" onclick="clearPinInput()">Limpar</button>
+            <button type="button" class="key-btn" onclick="pressPinKey('0')">0</button>
+            <button type="button" class="key-btn action" onclick="backspacePin()">⌫</button>
+          </div>
+
+          <button type="button" class="btn-primary" id="pinSubmitBtn" onclick="submitPin()">DESBLOQUEAR COFRE</button>
+          <div class="status-msg" id="pinMsg"></div>
+        </div>
+
+        <!-- TELA 1B: COFRE DESBLOQUEADO -->
+        <div id="vaultUnlockedView" style="display:none;">
+          <div class="vault-topbar">
+            <div class="vault-status">
+              <span>🔓 Espaço Pessoal Desbloqueado</span>
+              <span id="pinBadgeStatus" style="font-size:12px; color:var(--text-muted); font-weight:500;">(Protegido por PIN)</span>
+            </div>
+            <div class="vault-controls">
+              <button type="button" class="btn-secondary" onclick="openPinSettings()">⚙️ Alterar / Remover PIN</button>
+              <button type="button" class="btn-secondary" id="btnLockNow" onclick="lockVaultNow()" style="border-color:var(--accent); color:var(--accent);">🔒 Bloquear Agora</button>
+            </div>
+          </div>
+
+          <div class="personal-grid">
+            <div class="card">
+              <h2>➕ Guardar Coisa Pessoal</h2>
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Seus itens ficam protegidos pelo seu PIN extra dentro desta aba.
+              </p>
+              <form onsubmit="addPersonalItem(event)">
+                <div class="form-group">
+                  <label>Categoria</label>
+                  <select id="itemCategory">
+                    <option value="Anotação">📝 Anotação / Ideia</option>
+                    <option value="Senha / Código">🔑 Senha / Código de Jogo</option>
+                    <option value="Link / Site">🌐 Link / Site Favorito</option>
+                    <option value="Tarefa / Meta">✅ Tarefa / Meta Pessoal</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Título</label>
+                  <input type="text" id="itemTitle" placeholder="Ex: Senha do Wi-Fi, Ideia de jogo..." required>
+                </div>
+                <div class="form-group">
+                  <label>Conteúdo / Link / Detalhes</label>
+                  <textarea id="itemContent" rows="4" placeholder="Escreva aqui o que você quer guardar..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">SALVAR NO MEU ESPAÇO</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                <h2 style="margin:0;">📦 Minhas Coisas Salvas (<span id="personalCount">0</span>)</h2>
+                <input type="text" id="searchPersonal" oninput="renderPersonalItems()" placeholder="Buscar item..." style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-dark); color:#fff;">
+              </div>
+              <div class="items-list" id="personalItemsContainer"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      
+
+      <!-- SEÇÃO 4: RANKING -->
+      <section id="sec-ranking" class="section">
+        <div class="card">
+          <h2>Classificação dos Jogadores Cadastrados</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Operador</th>
+                <th>Abates Totais</th>
+                <th>Pontuação</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PARA CONFIGURAR / ALTERAR PIN -->
+  <div id="pinSettingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🔐 Configurar PIN Extra</h3>
+      <p style="font-size:13px; color:var(--text-muted);">
+        Defina um código numérico de 4 a 6 dígitos para proteger o acesso ao seu Espaço Pessoal.
+      </p>
+      <div class="form-group">
+        <label>Novo PIN (4 a 6 números)</label>
+        <input type="password" id="newPinInput" maxlength="6" inputmode="numeric" placeholder="Ex: 1234">
+      </div>
+      <div class="form-group">
+        <label>Confirmar Novo PIN</label>
+        <input type="password" id="confirmPinInput" maxlength="6" inputmode="numeric" placeholder="Repita o PIN">
+      </div>
+      <div class="status-msg" id="modalPinMsg" style="margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" onclick="saveNewPin()">Salvar PIN</button>
+        <button type="button" class="btn-secondary" onclick="closePinSettings()">Cancelar</button>
+      </div>
+      <button type="button" class="btn-reset-all" id="btnRemovePin" onclick="removePinProtection()" style="margin-top:12px;">
+        Desativar Bloqueio por PIN
+      </button>
+    </div>
+  </div>
+
+  <!-- TELA DE JOGO FPS 2D TÁTICO -->
+  <div id="gameOverlay">
+    <div class="game-hud">
+      <span id="hudMap">MAPA: DESERTO</span>
+      <span id="hudWeapon">ARMA: AK-47</span>
+      <span id="hudHealth" style="color: var(--success);">VIDA: 100</span>
+      <span id="hudAmmo" style="color: var(--accent);">MUNIÇÃO: 30 / 120</span>
+      <span id="hudKills">ABATES: 0</span>
+      <span id="hudScore">PONTOS: 0</span>
+      <button class="btn-del" onclick="stopGame()">Sair para o Lobby</button>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div style="background:#0f172a; padding:8px; text-align:center; font-size:12px; color:var(--text-muted);">
+      <strong>CONTROLES:</strong> Mouse para Mirar • Clique Esquerdo para Atirar • Tecla <strong>R</strong> para Recarregar • <strong>A / D</strong> ou <strong>Setas</strong> para Mover
+    </div>
+  </div>
+
+<script>
+  const STORAGE_USERS = 'tactical_arena_users_v2';
+  const STORAGE_SESSION = 'tactical_arena_session_v2';
+
+  let authMode = 'login';
+  let currentUser = null;
+  let isVaultUnlocked = false;
+  let isCreatingFirstPin = false;
+
+  const WEAPONS = [
+    { name: 'AK-47', damage: 35, mag: 30, reserve: 120, color: '#f59e0b', desc: 'Alto dano e precisão média.' },
+    { name: 'M4A1 Tática', damage: 28, mag: 35, reserve: 140, color: '#06b6d4', desc: 'Cadência rápida e recarga ágil.' },
+    { name: 'AWP Sniper', damage: 100, mag: 5, reserve: 30, color: '#10b981', desc: 'Abate instantâneo com um disparo.' }
+  ];
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem(STORAGE_USERS) || '{}');
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+  }
+
+  function switchAuthTab(mode) {
+    authMode = mode;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+    document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'ACESSAR PLATAFORMA' : 'CADASTRAR E ENTRAR';
+    document.getElementById('authMsg').textContent = '';
+  }
+
+  function handleAuth(e) {
+    e.preventDefault();
+    const user = document.getElementById('authUser').value.trim();
+    const pass = document.getElementById('authPass').value.trim();
+    const msg = document.getElementById('authMsg');
+    if (!user || !pass) return;
+
+    const users = getUsers();
+
+    if (authMode === 'register') {
+      if (users[user]) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Esse usuário já existe. Escolha outro ou faça login.';
+        return;
+      }
+      users[user] = {
+        password: pass,
+        points: 0,
+        kills: 0,
+        weapon: 'AK-47',
+        personalPin: '',
+        personalItems: []
+      };
+      saveUsers(users);
+      loginUser(user);
+    } else {
+      if (!users[user]) {
+        msg.style.color = '#f59e0b';
+        msg.textContent = 'Conta não encontrada. Clique em "Criar Minha Conta" acima.';
+        return;
+      }
+      if (users[user].password !== pass) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Senha incorreta.';
+        return;
+      }
+      loginUser(user);
+    }
+  }
+
+  function loginUser(username) {
+    currentUser = username;
+    isVaultUnlocked = false;
+    localStorage.setItem(STORAGE_SESSION, username);
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'flex';
+    updateUI();
+  }
+
+  function logout() {
+    currentUser = null;
+    isVaultUnlocked = false;
+    localStorage.removeItem(STORAGE_SESSION);
+    document.getElementById('authUser').value = '';
+    document.getElementById('authPass').value = '';
+    document.getElementById('authMsg').textContent = '';
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'flex';
+  }
+
+  function hardResetPlatform() {
+    if (confirm('Tem certeza que deseja apagar todas as contas, pontuações, PINs e itens pessoais salvos neste navegador?')) {
+      localStorage.removeItem(STORAGE_USERS);
+      localStorage.removeItem(STORAGE_SESSION);
+      localStorage.removeItem('tactical_arena_users');
+      localStorage.removeItem('tactical_arena_current_user');
+      location.reload();
+    }
+  }
+
+  function updateUI() {
+    if (!currentUser) return;
+    const users = getUsers();
+    const data = users[currentUser];
+    if (!data) return logout();
+
+    document.getElementById('userNameDisplay').textContent = currentUser;
+    document.getElementById('userAvatar').textContent = currentUser.charAt(0);
+    document.getElementById('headerStats').textContent = `Pontos: ${data.points} | Abates: ${data.kills}`;
+
+    refreshPersonalVaultView();
+    renderRanking();
+  }
+
+  function showSection(secId, btn) {
+    // Bloqueia automaticamente ao sair da aba pessoal se houver PIN configurado
+    if (secId !== 'personal') {
+      isVaultUnlocked = false;
+    }
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + secId).classList.add('active');
+    btn.classList.add('active');
+
+    if (secId === 'personal') {
+      refreshPersonalVaultView();
+    }
+  }
+
+  // CONTROLE DO BLOQUEIO POR PIN EXTRA
+  function refreshPersonalVaultView() {
+    const users = getUsers();
+    const data = users[currentUser];
+    const savedPin = data?.personalPin || '';
+
+    const lockView = document.getElementById('pinLockView');
+    const unlockedView = document.getElementById('vaultUnlockedView');
+    const pinInput = document.getElementById('pinEntryInput');
+    const pinMsg = document.getElementById('pinMsg');
+
+    pinInput.value = '';
+    pinMsg.textContent = '';
+
+    // Caso 1: Usuário ainda não criou um PIN extra -> pede para criar agora
+    if (!savedPin && !isVaultUnlocked) {
+      isCreatingFirstPin = true;
+      lockView.style.display = 'block';
+      unlockedView.style.display = 'none';
+      document.getElementById('pinLockIcon').textContent = '🛡️';
+      document.getElementById('pinLockTitle').textContent = 'Crie seu PIN Extra';
+      document.getElementById('pinLockDesc').textContent = 'Defina um código numérico de 4 a 6 dígitos para trancar o acesso às suas coisas pessoais.';
+      document.getElementById('pinSubmitBtn').textContent = 'DEFINIR PIN E ENTRAR';
+      return;
+    }
+
+    // Caso 2: Usuário tem PIN e o cofre está trancado
+    if (savedPin && !isVaultUnlocked) {
+      isCreatingFirstPin = false;
+      lockView.style.display = 'block';
+      unlockedView.style.display = 'none';
+      document.getElementById('pinLockIcon').textContent = '🔒';
+      document.getElementById('pinLockTitle').textContent = 'Cofre Pessoal Bloqueado';
+      document.getElementById('pinLockDesc').textContent = 'Digite seu PIN numérico extra para liberar suas anotações, senhas e links.';
+      document.getElementById('pinSubmitBtn').textContent = 'DESBLOQUEAR COFRE';
+      return;
+    }
+
+    // Caso 3: Cofre desbloqueado
+    lockView.style.display = 'none';
+    unlockedView.style.display = 'block';
+    document.getElementById('pinBadgeStatus').textContent = savedPin
+      ? `(Protegido por PIN de ${savedPin.length} dígitos)`
+      : '(Bloqueio por PIN desativado)';
+    document.getElementById('btnLockNow').style.display = savedPin ? 'inline-block' : 'none';
+    renderPersonalItems();
+  }
+
+  function pressPinKey(digit) {
+    const input = document.getElementById('pinEntryInput');
+    if (input.value.length < 6) {
+      input.value += digit;
+    }
+  }
+
+  function clearPinInput() {
+    document.getElementById('pinEntryInput').value = '';
+    document.getElementById('pinMsg').textContent = '';
+  }
+
+  function backspacePin() {
+    const input = document.getElementById('pinEntryInput');
+    input.value = input.value.slice(0, -1);
+  }
+
+  function submitPin() {
+    const input = document.getElementById('pinEntryInput');
+    const val = input.value.replace(/\D/g, '');
+    const msg = document.getElementById('pinMsg');
+    const users = getUsers();
+
+    if (isCreatingFirstPin) {
+      if (val.length < 4 || val.length > 6) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'O PIN deve ter entre 4 e 6 números.';
+        return;
+      }
+      users[currentUser].personalPin = val;
+      saveUsers(users);
+      isVaultUnlocked = true;
+      refreshPersonalVaultView();
+      return;
+    }
+
+    const savedPin = users[currentUser]?.personalPin || '';
+    if (val === savedPin) {
+      isVaultUnlocked = true;
+      refreshPersonalVaultView();
+    } else {
+      msg.style.color = '#ef4444';
+      msg.textContent = 'PIN incorreto. Tente novamente.';
+      input.value = '';
+    }
+  }
+
+  function lockVaultNow() {
+    isVaultUnlocked = false;
+    refreshPersonalVaultView();
+  }
+
+  // MODAL CONFIGURAÇÕES DO PIN
+  function openPinSettings() {
+    const users = getUsers();
+    const hasPin = Boolean(users[currentUser]?.personalPin);
+    document.getElementById('newPinInput').value = '';
+    document.getElementById('confirmPinInput').value = '';
+    document.getElementById('modalPinMsg').textContent = '';
+    document.getElementById('btnRemovePin').style.display = hasPin ? 'block' : 'none';
+    document.getElementById('pinSettingsModal').style.display = 'flex';
+  }
+
+  function closePinSettings() {
+    document.getElementById('pinSettingsModal').style.display = 'none';
+  }
+
+  function saveNewPin() {
+    const p1 = document.getElementById('newPinInput').value.replace(/\D/g, '');
+    const p2 = document.getElementById('confirmPinInput').value.replace(/\D/g, '');
+    const msg = document.getElementById('modalPinMsg');
+
+    if (p1.length < 4 || p1.length > 6) {
+      msg.style.color = '#ef4444';
+      msg.textContent = 'Digite um PIN numérico de 4 a 6 dígitos.';
+      return;
+    }
+    if (p1 !== p2) {
+      msg.style.color = '#ef4444';
+      msg.textContent = 'Os dois PINs não coincidem.';
+      return;
+    }
+
+    const users = getUsers();
+    users[currentUser].personalPin = p1;
+    saveUsers(users);
+    closePinSettings();
+    refreshPersonalVaultView();
+  }
+
+  function removePinProtection() {
+    if (confirm('Deseja desativar o bloqueio por PIN extra do seu Espaço Pessoal?')) {
+      const users = getUsers();
+      users[currentUser].personalPin = '';
+      saveUsers(users);
+      isVaultUnlocked = true;
+      closePinSettings();
+      refreshPersonalVaultView();
+    }
+  }
+
+  // FUNÇÕES DO ESPAÇO PESSOAL
+  function addPersonalItem(e) {
+    e.preventDefault();
+    const category = document.getElementById('itemCategory').value;
+    const title = document.getElementById('itemTitle').value.trim();
+    const content = document.getElementById('itemContent').value.trim();
+    if (!title || !content) return;
+
+    const users = getUsers();
+    if (!users[currentUser].personalItems) users[currentUser].personalItems = [];
+
+    users[currentUser].personalItems.unshift({
+      id: Date.now(),
+      category,
+      title,
+      content,
+      date: new Date().toLocaleDateString('pt-BR')
+    });
+
+    saveUsers(users);
+    document.getElementById('itemTitle').value = '';
+    document.getElementById('itemContent').value = '';
+    renderPersonalItems();
+  }
+
+  function deletePersonalItem(id) {
+    const users = getUsers();
+    users[currentUser].personalItems = (users[currentUser].personalItems || []).filter(item => item.id !== id);
+    saveUsers(users);
+    renderPersonalItems();
+  }
+
+  function renderPersonalItems() {
+    const users = getUsers();
+    const items = users[currentUser]?.personalItems || [];
+    const query = (document.getElementById('searchPersonal')?.value || '').toLowerCase();
+    const container = document.getElementById('personalItemsContainer');
+    document.getElementById('personalCount').textContent = items.length;
+
+    const filtered = items.filter(i =>
+      i.title.toLowerCase().includes(query) ||
+      i.content.toLowerCase().includes(query) ||
+      i.category.toLowerCase().includes(query)
+    );
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted); border:1px dashed var(--border); border-radius:10px;">
+        Nenhum item pessoal guardado ainda. Use o formulário ao lado para salvar suas notas, links, senhas ou ideias!
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const isUrl = /^https?:\/\//i.test(item.content);
+      return `
+        <div class="personal-item">
+          <div>
+            <span class="item-tag">${escapeHtml(item.category)}</span>
+            <h4 class="item-title">${escapeHtml(item.title)}</h4>
+            <p class="item-body">${escapeHtml(item.content)}</p>
+          </div>
+          <div class="item-actions">
+            <span>Salvo em ${item.date}</span>
+            <div style="display:flex; gap:6px;">
+              ${isUrl ? `<a class="btn-open-link" href="${escapeHtml(item.content)}" target="_blank" rel="noopener">Abrir</a>` : ''}
+              <button class="btn-del" onclick="deletePersonalItem(${item.id})">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  // ARSENAL & RANKING
+  function renderArsenal() {
+    const users = getUsers();
+    const equipped = users[currentUser]?.weapon || 'AK-47';
+    const grid = document.getElementById('arsenalGrid');
+    grid.innerHTML = WEAPONS.map(w => `
+      <div class="map-card" style="border-color: ${equipped === w.name ? w.color : 'var(--border)'}">
+        <div>
+          <div class="map-badge" style="color:${w.color}">DANO: ${w.damage} • PENTE: ${w.mag}</div>
+          <h3>${w.name}</h3>
+          <p style="font-size:14px; color:var(--text-muted);">${w.desc}</p>
+        </div>
+        <button class="btn-primary" style="background:${equipped === w.name ? '#10b981' : 'var(--accent)'}" onclick="equipWeapon('${w.name}')">
+          ${equipped === w.name ? 'EQUIPADA ✓' : 'Equipar Arma'}
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function equipWeapon(name) {
+    const users = getUsers();
+    users[currentUser].weapon = name;
+    saveUsers(users);
+  }
+
+  function renderRanking() {
+    const users = getUsers();
+    const list = Object.entries(users)
+      .map(([name, d]) => ({ name, kills: d.kills || 0, points: d.points || 0 }))
+      .sort((a, b) => b.points - a.points);
+
+    document.getElementById('rankingBody').innerHTML = list.map((u, idx) => `
+      <tr>
+        <td>#${idx + 1}</td>
+        <td><strong>${escapeHtml(u.name)}</strong></td>
+        <td>${u.kills}</td>
+        <td>${u.points}</td>
+      </tr>
+    `).join('');
+  }
+
+  // MOTOR DO JOGO FPS TÁTICO
+  let gameLoopId = null;
+  let gameState = null;
+
+  function startGame(mapName, bgColor) {
+    const users = getUsers();
+    const wName = users[currentUser]?.weapon || 'AK-47';
+    const weapon = WEAPONS.find(w => w.name === wName) || WEAPONS[0];
+
+    const overlay = document.getElementById('gameOverlay');
+    const canvas = document.getElementById('gameCanvas');
+    overlay.style.display = 'flex';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight - 90;
+
+    gameState = {
+      mapName,
+      bgColor,
+      weapon,
+      ammo: weapon.mag,
+      reserve: weapon.reserve,
+      health: 100,
+      kills: 0,
+      score: 0,
+      playerX: canvas.width / 2,
+      mouseX: canvas.width / 2,
+      mouseY: canvas.height / 2,
+      targets: [],
+      keys: {}
+    };
+
+    for (let i = 0; i < 5; i++) spawnTarget(canvas);
+
+    canvas.onmousemove = e => {
+      const rect = canvas.getBoundingClientRect();
+      gameState.mouseX = e.clientX - rect.left;
+      gameState.mouseY = e.clientY - rect.top;
+    };
+
+    canvas.onclick = () => shootTarget(canvas);
+    window.onkeydown = e => {
+      gameState.keys[e.key.toLowerCase()] = true;
+      if (e.key.toLowerCase() === 'r') reloadWeapon();
+    };
+    window.onkeyup = e => { gameState.keys[e.key.toLowerCase()] = false; };
+
+    updateGameHud();
+    if (gameLoopId) cancelAnimationFrame(gameLoopId);
+    loopGame(canvas);
+  }
+
+  function spawnTarget(canvas) {
+    gameState.targets.push({
+      x: Math.random() * (canvas.width - 80) + 40,
+      y: Math.random() * (canvas.height - 180) + 60,
+      r: 24,
+      hp: 100,
+      vx: (Math.random() - 0.5) * 4
+    });
+  }
+
+  function reloadWeapon() {
+    if (!gameState) return;
+    const needed = gameState.weapon.mag - gameState.ammo;
+    const take = Math.min(needed, gameState.reserve);
+    gameState.ammo += take;
+    gameState.reserve -= take;
+    updateGameHud();
+  }
+
+  function shootTarget(canvas) {
+    if (!gameState || gameState.ammo <= 0) return;
+    gameState.ammo--;
+    for (let i = gameState.targets.length - 1; i >= 0; i--) {
+      const t = gameState.targets[i];
+      const dist = Math.hypot(gameState.mouseX - t.x, gameState.mouseY - t.y);
+      if (dist <= t.r + 8) {
+        t.hp -= gameState.weapon.damage;
+        if (t.hp <= 0) {
+          gameState.targets.splice(i, 1);
+          gameState.kills++;
+          gameState.score += 100;
+          spawnTarget(canvas);
+        }
+        break;
+      }
+    }
+    updateGameHud();
+  }
+
+  function updateGameHud() {
+    document.getElementById('hudMap').textContent = `MAPA: ${gameState.mapName}`;
+    document.getElementById('hudWeapon').textContent = `ARMA: ${gameState.weapon.name}`;
+    document.getElementById('hudHealth').textContent = `VIDA: ${gameState.health}`;
+    document.getElementById('hudAmmo').textContent = `MUNIÇÃO: ${gameState.ammo} / ${gameState.reserve}`;
+    document.getElementById('hudKills').textContent = `ABATES: ${gameState.kills}`;
+    document.getElementById('hudScore').textContent = `PONTOS: ${gameState.score}`;
+  }
+
+  function loopGame(canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = gameState.bgColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (gameState.keys['a'] || gameState.keys['arrowleft']) gameState.playerX = Math.max(40, gameState.playerX - 6);
+    if (gameState.keys['d'] || gameState.keys['arrowright']) gameState.playerX = Math.min(canvas.width - 40, gameState.playerX + 6);
+
+    gameState.targets.forEach(t => {
+      t.x += t.vx;
+      if (t.x < 30 || t.x > canvas.width - 30) t.vx *= -1;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+    });
+
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(gameState.mouseX, gameState.mouseY, 16, 0, Math.PI * 2);
+    ctx.moveTo(gameState.mouseX - 24, gameState.mouseY);
+    ctx.lineTo(gameState.mouseX + 24, gameState.mouseY);
+    ctx.moveTo(gameState.mouseX, gameState.mouseY - 24);
+    ctx.lineTo(gameState.mouseX, gameState.mouseY + 24);
+    ctx.stroke();
+
+    gameLoopId = requestAnimationFrame(() => loopGame(canvas));
+  }
+
+  function stopGame() {
+    if (gameLoopId) cancelAnimationFrame(gameLoopId);
+    if (gameState && currentUser) {
+      const users = getUsers();
+      users[currentUser].points = (users[currentUser].points || 0) + gameState.score;
+      users[currentUser].kills = (users[currentUser].kills || 0) + gameState.kills;
+      saveUsers(users);
+    }
+    gameState = null;
+    document.getElementById('gameOverlay').style.display = 'none';
+    updateUI();
+  }
+
+  window.onload = () => {
+    const savedSession = localStorage.getItem(STORAGE_SESSION);
+    const users = getUsers();
+    if (savedSession && users[savedSession]) {
+      loginUser(savedSession);
+    } else {
+      switchAuthTab('register');
+    }
+  };
+</script>
+</body>
+</html>
